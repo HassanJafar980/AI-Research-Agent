@@ -174,3 +174,5 @@ Coral bleaching has escalated from localized incidents into an unprecedented glo
 [7] Top Takeaways from the World's Fourth Mass Coral Bleaching Event - https://coral.org/blog/top-takeaways-from-the-worlds-fourth-mass-coral-bleaching-event/
 
 ========== RESEARCH COMPLETED ==========]
+
+Note: Updated web_search tool and system prompt after the demo recording to include full source URLs and inline citations."
