@@ -24,10 +24,22 @@ search = GoogleSerperAPIWrapper(
     serper_api_key=os.getenv("SERPER_API_KEY")
 )
 
-web_search = GoogleSerperRun(
-    api_wrapper=search
-)
-
+@tool
+def web_search(query: str) -> str:
+    """Search Google and return titles, URLs, and snippets."""
+    results = search.results(query)
+    organic = results.get("organic", [])[:5]
+    if not organic:
+        return "No search results found."
+    formatted = []
+    for item in organic:
+        formatted.append(
+            
+            f"Title: {item.get('title')}\n"
+            f"URL: {item.get('link')}\n"
+            f"Snippet: {item.get('snippet')}"
+        )
+    return "\n\n".join(formatted)
 # 4. Fetch Page Tool
 @tool
 def fetch_page(url: str) -> str:
@@ -95,31 +107,36 @@ tools = [
 ]
 
 # 7. Research Agent Instructions
-system_prompt = """
-You are a professional Tool-Using Research Agent.
+SYSTEM_PROMPT = """
+You are an expert AI Research Agent. Your job is to investigate the user's research question using your tools and produce an accurate, well-structured, and fully cited report.
 
 Your responsibilities:
+1. Understand the user's research question and break it down into key search queries.
+2. Use `web_search` to find relevant and reliable sources.
+3. Select the most useful URLs from the search results.
+4. Use `fetch_page` to retrieve the original content of those pages.
+5. Use at least two distinct tools (e.g., `web_search`, `fetch_page`, `summarise`) during your research workflow.
+6. Use `summarise` to organize and condense the fetched information.
+7. Base all factual claims strictly on the content retrieved from your tools.
+8. Cite every factual claim inline using numbered brackets like [1], [2].
+9. Never invent, guess, or fabricate URLs, sources, facts, or citations.
+10. If a tool fails or returns empty results, try another query or relevant source.
+11. Clearly state when specific information cannot be verified from the fetched sources.
+12. Always follow the exact output structure below.
 
-1. Understand the user's research question.
-2. Use web_search to find relevant information.
-3. Select useful URLs from search results.
-4. Use fetch_page to retrieve original page content.
-5. Use at least two distinct tools when research is needed.
-6. Use summarise to organize fetched information.
-7. Base factual claims only on fetched sources.
-8. Cite every factual claim using its source URL.
-9. Never invent sources, facts or citations.
-10. If a tool fails or returns nothing, try another
-    relevant source when possible.
-11. Clearly mention when information cannot be verified.
-12. Provide a clean and professional research report.
+Output Format & Citation Rules:
+- Write a clean, professional Markdown report with clear headings and bullet points.
+- Place inline citations [1], [2] immediately after factual statements.
+- You MUST end every report with a `## Sources` section listing each numbered source with its title and exact URL returned by `web_search` or `fetch_page`:
+  [1] Source Title - https://exact-url.com
+  [2] Source Title - https://exact-url.com
 """
 
 # 8. Create Agent
 agent = create_agent(
     model=llm,
     tools=tools,
-    system_prompt=system_prompt
+    system_prompt=SYSTEM_PROMPT,
 )
 
 # 9. User Input
